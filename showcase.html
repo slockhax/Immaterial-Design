@@ -36,15 +36,53 @@
   body { padding-bottom: 120px; }
   .topbar {
     position: sticky; top: 0; z-index: 50;
-    display: flex; align-items: center; gap: 16px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
     padding: 16px 32px;
     background: color-mix(in srgb, var(--surface-dim) 88%, transparent);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--divider);
   }
   .topbar__title { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; flex: 1; display: flex; align-items: center; gap: 10px; }
+  /* seed colour picker */
+  .seeds { display: flex; align-items: center; gap: 6px; }
+  .seed {
+    width: 22px; height: 22px; padding: 0; border-radius: 50%; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--on-surface) 20%, transparent);
+  }
+  .seed[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-dim), 0 0 0 4px var(--on-surface); }
+  .seed:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface-dim), 0 0 0 4px var(--ring); }
+  .seed-custom {
+    position: relative; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; cursor: pointer;
+    border: 1px dashed var(--outline); display: inline-flex; align-items: center; justify-content: center;
+    color: var(--on-surface-variant);
+  }
+  .seed-custom.is-active { border-style: solid; box-shadow: 0 0 0 2px var(--surface-dim), 0 0 0 4px var(--on-surface); }
+  .seed-custom:focus-within { box-shadow: 0 0 0 2px var(--surface-dim), 0 0 0 4px var(--ring); }
+  .seed-custom .icon { font-size: 15px; pointer-events: none; position: relative; }
+  .seed-custom input { position: absolute; inset: -8px; width: 38px; height: 38px; opacity: 0; cursor: pointer; border: none; padding: 0; }
+  .seed-hex { font-family: 'Roboto Mono', ui-monospace, monospace; font-size: 12px; color: var(--on-surface-variant); min-width: 58px; }
   .topbar__logo { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-strong); color: var(--primary-container); display: flex; align-items: center; justify-content: center; font-weight: 700; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+  /* page shell: sticky jump-nav + content */
+  html { scroll-behavior: smooth; }
+  .shell { display: flex; align-items: flex-start; }
+  .showcase-nav {
+    position: sticky; top: var(--topbar-h, 70px); flex-shrink: 0;
+    height: calc(100vh - var(--topbar-h, 70px)); overflow-y: auto;
+    padding-top: 12px; padding-bottom: 24px;
+  }
+  .showcase-nav .nav-item { min-height: 30px; }
+  .showcase-nav .nav-section { position: sticky; top: -12px; padding-top: 14px; background: var(--surface); z-index: 1; }
+  .wrap { flex: 1; min-width: 0; max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+  section.block { scroll-margin-top: calc(var(--topbar-h, 70px) + 8px); }
+  @media (max-width: 900px) {
+    .shell { display: block; }
+    .showcase-nav {
+      position: static; height: auto; width: auto;
+      flex-direction: row; flex-wrap: wrap; gap: 4px;
+      border-right: none; border-bottom: 1px solid var(--outline-variant);
+    }
+    .showcase-nav .nav-section { position: static; flex-basis: 100%; padding: 8px 12px 2px; }
+  }
   .lead { padding: 40px 0 8px; }
   .lead h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; margin: 0 0 8px; }
   .lead p { color: var(--on-surface-variant); font-size: 15px; line-height: 1.6; margin: 0; max-width: 620px; }
@@ -71,6 +109,24 @@
 <!-- ══════ TOP BAR ══════ -->
 <div class="topbar">
   <div class="topbar__title"><span class="topbar__logo">I</span> Immaterial Design System</div>
+  <div class="seeds" role="group" aria-label="Seed colour">
+    <button type="button" class="seed" data-seed="#6D28D9" aria-label="Purple (default)" title="Purple (default)" aria-pressed="true" style="background:#6D28D9"></button>
+    <button type="button" class="seed" data-seed="#4F46E5" aria-label="Indigo" title="Indigo" aria-pressed="false" style="background:#4F46E5"></button>
+    <button type="button" class="seed" data-seed="#2563EB" aria-label="Blue" title="Blue" aria-pressed="false" style="background:#2563EB"></button>
+    <button type="button" class="seed" data-seed="#0D9488" aria-label="Teal" title="Teal" aria-pressed="false" style="background:#0D9488"></button>
+    <button type="button" class="seed" data-seed="#16A34A" aria-label="Green" title="Green" aria-pressed="false" style="background:#16A34A"></button>
+    <button type="button" class="seed" data-seed="#CA8A04" aria-label="Amber" title="Amber" aria-pressed="false" style="background:#CA8A04"></button>
+    <button type="button" class="seed" data-seed="#EA580C" aria-label="Orange" title="Orange" aria-pressed="false" style="background:#EA580C"></button>
+    <button type="button" class="seed" data-seed="#E11D48" aria-label="Rose" title="Rose" aria-pressed="false" style="background:#E11D48"></button>
+    <button type="button" class="seed" data-seed="#475569" aria-label="Slate" title="Slate" aria-pressed="false" style="background:#475569"></button>
+    <label class="seed-custom" title="Custom colour"><span class="icon">colorize</span><input type="color" id="seed-picker" value="#6d28d9" aria-label="Custom seed colour"></label>
+    <span class="seed-hex" id="seed-hex">#6D28D9</span>
+  </div>
+  <div class="segmented" role="radiogroup" aria-label="Density">
+    <label class="segmented__option"><input type="radio" name="density" value="compact" onchange="Immaterial.setDensity('compact')"><span class="icon segmented__check">check</span>Compact</label>
+    <label class="segmented__option"><input type="radio" name="density" value="standard" checked onchange="Immaterial.setDensity('standard')"><span class="icon segmented__check">check</span>Standard</label>
+    <label class="segmented__option"><input type="radio" name="density" value="roomy" onchange="Immaterial.setDensity('roomy')"><span class="icon segmented__check">check</span>Roomy</label>
+  </div>
   <div class="segmented" role="radiogroup" aria-label="Colour intensity">
     <label class="segmented__option"><input type="radio" name="intensity" value="muted" checked onchange="Immaterial.setIntensity('muted')"><span class="icon segmented__check">check</span>Muted</label>
     <label class="segmented__option"><input type="radio" name="intensity" value="balanced" onchange="Immaterial.setIntensity('balanced')"><span class="icon segmented__check">check</span>Balanced</label>
@@ -83,11 +139,14 @@
   </div>
 </div>
 
+<div class="shell">
+<nav class="sidebar showcase-nav" id="showcase-nav" data-density="compact" aria-label="Jump to component"></nav>
+
 <div class="wrap">
 
   <div class="lead">
     <h1>Component reference</h1>
-    <p>Every element in the Immaterial system, rendered live from <code>immaterial.css</code> + <code>immaterial.js</code>. Toggle the theme and colour intensity above. See <strong>README.md</strong> for markup and construction notes.</p>
+    <p>Every element in the Immaterial system, rendered live from <code>immaterial.css</code> + <code>immaterial.js</code>. Toggle the theme, colour intensity and density above. See <strong>README.md</strong> for markup and construction notes.</p>
   </div>
 
     <!-- ===== CORE — BATTERIES INCLUDED ===== -->
@@ -332,11 +391,11 @@
         </div>
         <div class="field field--sm" style="width:180px">
           <span class="icon field__leading">search</span>
-          <input class="field__input" placeholder="Small (32px)">
+          <input class="field__input" placeholder="Small (field--sm)">
         </div>
       </div>
     </div></div>
-    <p class="caption" style="margin-top:14px">The label’s background = the surface behind the field (<code>var(--surface)</code> inside a card). Put a field directly on the page and set <code>.field__label { background: var(--surface-dim); }</code> so the border still “breaks” cleanly around the text. The small field (<code>field--sm</code>, 32px) is for toolbars and dense contexts — use a placeholder or adjacent label, not the notched label.</p>
+    <p class="caption" style="margin-top:14px">The label’s background = the surface behind the field (<code>var(--surface)</code> inside a card). Put a field directly on the page and set <code>.field__label { background: var(--surface-dim); }</code> so the border still “breaks” cleanly around the text. The small field (<code>field--sm</code>, one step smaller than the current density) is for toolbars and dense contexts — use a placeholder or adjacent label, not the notched label.</p>
   </section>
 
 <!-- COMBOBOX -->
@@ -1001,14 +1060,99 @@
 
 
 </div>
+</div><!-- /.shell -->
 
 <script src="immaterial.js"></script>
 <script>
+  // Demo-only: seed colour picker — sets --seed-primary on <html>; every
+  // other token in theme.css is calculated from it. Not remembered.
+  (function () {
+    var hexOut = document.getElementById('seed-hex');
+    var picker = document.getElementById('seed-picker');
+    var custom = document.querySelector('.seed-custom');
+    var swatches = document.querySelectorAll('.seed');
+    function setSeed(hex, fromPicker) {
+      hex = hex.toUpperCase();
+      document.documentElement.style.setProperty('--seed-primary', hex);
+      hexOut.textContent = hex;
+      var matched = false;
+      swatches.forEach(function (b) {
+        var on = b.getAttribute('data-seed').toUpperCase() === hex;
+        if (on) matched = true;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      custom.classList.toggle('is-active', !matched);
+      if (!fromPicker) picker.value = hex.toLowerCase();
+    }
+    swatches.forEach(function (b) { b.addEventListener('click', function () { setSeed(b.getAttribute('data-seed'), false); }); });
+    picker.addEventListener('input', function (e) { setSeed(e.target.value, true); });
+  })();
+
+  // Demo-only: jump nav, built from the page's sections so new ones appear automatically.
+  // Each <section class="block"> with an <h2> becomes a link; one with an <h1> starts a group.
+  (function () {
+    var nav = document.getElementById('showcase-nav');
+    var topbar = document.querySelector('.topbar');
+    var links = [], used = {};
+    function slug(t) {
+      var b = t.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+      var id = b, n = 2;
+      while (used[id] || document.getElementById(id)) id = b + '-' + n++;
+      used[id] = true;
+      return id;
+    }
+    document.querySelectorAll('.wrap > section.block').forEach(function (sec) {
+      var h1 = sec.querySelector(':scope > h1'), h2 = sec.querySelector(':scope > h2');
+      if (h1) {
+        var g = document.createElement('div');
+        g.className = 'nav-section';
+        g.textContent = h1.textContent.split(' — ')[0];
+        nav.appendChild(g);
+        return;
+      }
+      if (!h2) return;
+      if (!sec.id) sec.id = slug(h2.textContent);
+      var a = document.createElement('a');
+      a.className = 'nav-item';
+      a.href = '#' + sec.id;
+      a.textContent = h2.textContent;
+      nav.appendChild(a);
+      links.push({ a: a, sec: sec });
+    });
+
+    // keep the sticky offset in step with the (wrapping) top bar
+    function syncTop() { document.documentElement.style.setProperty('--topbar-h', topbar.offsetHeight + 'px'); }
+    syncTop();
+    window.addEventListener('resize', syncTop);
+
+    // highlight the section in view, and keep its link visible in the nav
+    function setActive(link) {
+      links.forEach(function (l) { l.a.classList.toggle('is-active', l === link); l.a.removeAttribute('aria-current'); });
+      if (!link) return;
+      link.a.setAttribute('aria-current', 'location');
+      var top = link.a.offsetTop, bottom = top + link.a.offsetHeight;
+      if (top < nav.scrollTop + 40 || bottom > nav.scrollTop + nav.clientHeight - 16) {
+        nav.scrollTop = top - nav.clientHeight / 3;
+      }
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) setActive(links.filter(function (l) { return l.sec === en.target; })[0]);
+        });
+      }, { rootMargin: '-30% 0px -65% 0px' });
+      links.forEach(function (l) { io.observe(l.sec); });
+    }
+  })();
+
   // Demo-only: reflect a remembered theme / intensity in the top-bar toggles
   (function () {
     var root = document.documentElement;
     var t = root.getAttribute('data-theme') || 'auto';
     var i = root.getAttribute('data-intensity') || 'muted';
+    var d = root.getAttribute('data-density') || 'standard';
+    var dr = document.querySelector('input[name="density"][value="' + d + '"]');
+    if (dr) dr.checked = true;
     var tr = document.querySelector('input[name="theme"][value="' + t + '"]');
     var ir = document.querySelector('input[name="intensity"][value="' + i + '"]');
     if (tr) tr.checked = true;
