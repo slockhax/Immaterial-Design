@@ -5,7 +5,7 @@
    Only covers behaviours that pure CSS cannot express:
      · menus (dropdowns / deferred filter popovers) · dialogs
      · toasts (snackbars)                  · sliders
-     · tabs (panel switching)              · theme + intensity control
+     · tabs (panel switching)              · theme, intensity + density control
      · comboboxes (filter, keyboard, chips)
      · inline edit (table cells, props)  · property panel show-more
    ============================================================ */
@@ -669,6 +669,24 @@
     try { saved = localStorage.getItem('im-theme'); intensity = localStorage.getItem('im-intensity'); } catch (e) {}
     if (saved && saved !== 'auto') document.documentElement.setAttribute('data-theme', saved);
     if (intensity && intensity !== 'muted') document.documentElement.setAttribute('data-intensity', intensity);
+    var density;
+    try { density = localStorage.getItem('im-density'); } catch (e) {}
+    if (density && density !== 'standard') document.documentElement.setAttribute('data-density', density);
+  }
+
+  /* ========================================================
+     DENSITY  —  Immaterial.setDensity('compact' | 'standard' | 'roomy' [, element])
+     Without an element: sets the page (<html>) and remembers the
+     choice in localStorage ('standard' removes the attribute — it's
+     the default). With an element: sets just that section, not
+     remembered.
+     ======================================================== */
+  function setDensity(mode, el) {
+    if (el) { el.setAttribute('data-density', mode); return; }
+    var root = document.documentElement;
+    if (mode === 'standard') root.removeAttribute('data-density');
+    else root.setAttribute('data-density', mode);
+    try { localStorage.setItem('im-density', mode); } catch (e) {}
   }
 
   /* ========================================================
@@ -706,6 +724,7 @@
     closeDialog: closeDialog,
     setTheme: setTheme,
     setIntensity: setIntensity,
+    setDensity: setDensity,
     init: init            // call after injecting markup dynamically (sliders, tabs, comboboxes)
   };
 })(window);

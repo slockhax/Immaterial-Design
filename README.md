@@ -113,7 +113,45 @@ Token roles (see `theme.css` for the formulas):
 - Semantic — `--error` `--error-hover` `--on-error` `--error-text` `--error-container` `--on-error-container` · `--success(-container)` · `--warning(-container)`
 - Component — `--track`, `--row-hover`, `--row-selected`, `--chart-bar`, `--ring`, `--scrim`, `--snackbar-*`, `--disabled-*`
 
-Non-colour values (radii, spacing, shadows) are intentionally baked into the component rules to keep the token surface small. Radii in use: **16px** cards, **10px** controls, **999px** pills.
+Corner radii and shadows are baked into the component rules to keep the token surface small. Radii in use: **16px** cards, **10px** controls, **999px** pills. Sizes are the one exception — see Density below.
+
+**Density.** Control heights, padding, text and icon sizes come from a small set of tokens at the top of `immaterial.css` (section 1), with three presets. Each preset is a block of plain values, so any number is easy to find and change.
+
+| Preset | Size | How |
+| --- | --- | --- |
+| Compact | ≈ 80% | `<html data-density="compact">` |
+| Standard (default) | ≈ 90% | do nothing, or `data-density="standard"` |
+| Roomy | 100% — the original sizes | `<html data-density="roomy">` |
+
+Key values (px):
+
+| | Compact | Standard | Roomy |
+| --- | --- | --- | --- |
+| Controls — buttons, fields, icon buttons, nav items (`--control-h`) | 32 | 36 | 40 |
+| Small controls — `--sm` variants, table filters (`--control-h-sm`) | 26 | 30 | 32 |
+| Table cell padding (`--cell-py` · `--cell-px`) | 7 · 12 | 10 · 16 | 12 · 20 |
+| Card padding (`--card-pad`) | 12 | 16 | 20 |
+| Body text (`--text-body`) | 11 | 13 | 14 |
+| Icons (`--icon`) | 16 | 18 | 20 |
+| Sidebar (`--sidebar-w`) | 192 | 216 | 240 |
+
+The full list (19 tokens, including five text sizes and three icon sizes) is in `immaterial.css`. Not tokenized on purpose: borders, focus rings, shadows, corner radii, switch / checkbox / radio internals and small internal gaps.
+
+**Mixing densities.** `data-density` works on any element, not just `<html>` — the innermost one wins:
+```html
+<html>                                                   <!-- standard -->
+  <table class="table" data-density="compact">…</table>  <!-- tighter table -->
+  <button class="btn btn--filled" data-density="roomy">Export</button>
+```
+To change one measurement without switching density, set the token inline: `<table class="table" style="--cell-py: 6px">`. The `--sm` variants (`btn--sm`, `field--sm`, `icon-btn--sm`) follow the surrounding density, staying one step smaller; `table--dense` tightens rows further at any density.
+
+- A component takes the density of where its **markup** sits, not where it appears on screen: menus and combobox lists follow their wrapper, dialogs follow their markup, toasts always use the page's density.
+- Put the attribute on the outermost element you mean — on a card's body alone, the body changes and the header doesn't.
+- Mixing sizes in one row works, but the row grows to fit the largest item (e.g. a roomy button in a standard toolbar).
+
+`Immaterial.setDensity('compact' | 'standard' | 'roomy')` sets the page at runtime and remembers the choice in `localStorage`; pass an element as a second argument to set just that section (not remembered).
+
+**Upgrading:** Standard is the default, so existing pages become about 10% smaller. Add `data-density="roomy"` to `<html>` to keep the previous sizes — and if you were shrinking pages with `zoom: 0.9`, remove it, or the two stack.
 
 ---
 
@@ -121,14 +159,14 @@ Non-colour values (radii, spacing, shadows) are intentionally baked into the com
 
 The system is dashboard-scaled — components carry their own type, so these five roles are for **free-standing text** only (section headers, card labels, indicators). Apply the class to any element; heading tags carry no styling of their own.
 
-| Role | Class | Spec | Use for |
+| Role | Class | Size token (compact · standard · roomy px) / weight | Use for |
 | --- | --- | --- | --- |
-| Value | `.text-value` | 28px / 700 | KPIs, indicators |
-| Mono | `.text-mono` | 13px / Roboto Mono | IDs, code literals, logs |
-| Title | `.text-title` | 16px / 650 | section & card headers |
-| Body | `.text-body` | 14px / 400 | default copy |
-| Label | `.text-label` | 13px / 500, muted | card labels, form context |
-| Overline | `.text-overline` | 11px / 700, caps, letterspaced | group headers |
+| Value | `.text-value` | `--text-value` (22 · 24 · 28) / 700 | KPIs, indicators |
+| Mono | `.text-mono` | `--text-small` (10 · 12 · 13) / Roboto Mono | IDs, code literals, logs |
+| Title | `.text-title` | `--text-title` (13 · 15 · 16) / 650 | section & card headers |
+| Body | `.text-body` | `--text-body` (11 · 13 · 14) / 400 | default copy |
+| Label | `.text-label` | `--text-small` (10 · 12 · 13) / 500, muted | card labels, form context |
+| Overline | `.text-overline` | `--text-xs` (9 · 10 · 11) / 700, caps, letterspaced | group headers |
 | Overline + rule | `.text-overline--rule` | adds a hairline to the container edge | uncarded section headers |
 
 ```html
@@ -669,7 +707,7 @@ The table is a native `<table>` with the `table` class. It fills its container (
   ```
   The *filtering logic itself is app-side* (match rows, set `row.style.display`) since matching rules are data-specific — the `table-filters-mockup.html` file alongside this package has a complete working reference (~40 lines), including the `has-value` selected state and an optional `.table__filter-clear` button.
 - **Standalone (no card):** add `table--standalone` to the `<table>` — it gets its own border, rounded corners, and surface background. Note: no footer slot; put `.pagination` outside it if needed.
-- **Density:** add `table--dense` to the `<table>` to tighten row padding (wire it to a `.button-group--icons` toggle).
+- **Tighter rows:** add `table--dense` to the `<table>` to tighten row padding beyond the current density (wire it to a `.button-group--icons` toggle). For overall sizing see Density in §2.
 - **Selected row:** add `is-selected` to a `<tr>`.
 - **Sortable header:** wrap the label in `.table__sort`; add `is-active` and swap the icon (`arrow_upward` / `arrow_downward` / `unfold_more`) to show sort state.
 - **Toolbar** above the table:
@@ -776,4 +814,5 @@ Uses modern CSS: custom properties, `:has()`, `color-mix()`, relative colour syn
 | `Immaterial.openDialog(id)` / `closeDialog(id)` | control dialogs |
 | `Immaterial.setTheme('light'\|'dark'\|'auto')` | switch theme |
 | `Immaterial.setIntensity('muted'\|'balanced'\|'vibrant', el?)` | set colour intensity (page, or one section) |
+| `Immaterial.setDensity('compact'\|'standard'\|'roomy', el?)` | set density (page, or one section) |
 | `Immaterial.init(root?)` | wire sliders/tabs/comboboxes in newly-added markup |
